@@ -1,0 +1,4 @@
+date,latitude,longitude,growth_acres,id,total_personnel,management_level
+5/13/2012,38,-108,165,TEST001,56,Type 3
+6/27/2026,37,-108,20,TEST002,2,Type 4
+6/28/2026,37,-108,<Null>,TEST003,<Null>,Type 4

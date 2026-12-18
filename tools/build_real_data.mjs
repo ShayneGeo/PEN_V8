@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import * as E from '../engine.js';
+import * as A from '../acquire.js';
+const areas=E.normalizeGeo(JSON.parse(await fs.readFile(new URL('../data/proposed_fdra.geojson',import.meta.url),'utf8')));
+const area=areas.find(f=>f.properties.name==='DRC Mid Elevation')||areas[0];
+const d=await A.acquire(area,{...A.DEFAULT},A.request,console.log);
+const cfg={...d.config,monthStart:1,monthEnd:12,coverage:1,large:100,multi:3,growth:100,detections:10};
+const rows=E.daily(d.weather,d.stations.filter(s=>d.selected[s.station_id]).map(s=>({...s,weight:d.selected[s.station_id]})),d.events,area,cfg);
+if(!E.rank(rows,'fire',cfg).length)throw Error('Real-data validation: no valid ROC candidates for default area');
+await fs.writeFile(new URL('../data/real_default.json',import.meta.url),JSON.stringify(d));
+console.log(`Verified ${d.stations.length} real stations, ${d.weather.length} station-days, ${d.events.length} reported fires, ${rows.length} matched days.`);
